@@ -6,4 +6,8 @@ return [
     'name' => getenv('MONITOR_DB_NAME') ?: 'student_monitor',
     'user' => getenv('MONITOR_DB_USER') ?: 'root',
     'pass' => getenv('MONITOR_DB_PASS') !== false ? getenv('MONITOR_DB_PASS') : '',
+    // Set to true (or MONITOR_INVITE_LOCAL_ONLY=1) to accept teacher registration
+    // only from the machine running the server, as defence in depth beside the
+    // invite code. Leave false when teachers register from their own computers.
+    'invite_local_only' => getenv('MONITOR_INVITE_LOCAL_ONLY') === '1',
 ];
