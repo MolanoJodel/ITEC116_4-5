@@ -61,3 +61,40 @@ window.addEventListener('pageshow', () => {
         if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
     });
 });
+// Attendance sheet: set every row to one status at once. The radios stay the
+// source of truth, so the form still works with JavaScript disabled.
+document.querySelectorAll('[data-sheet-all]').forEach(button => {
+    button.addEventListener('click', () => {
+        const status = button.getAttribute('data-sheet-all');
+        const table = button.closest('form')?.querySelector('.sheet-table');
+        if (!table) return;
+        let changed = 0;
+        table.querySelectorAll('input[type="radio"]').forEach(radio => {
+            if (radio.value !== status) return;
+            radio.checked = true;
+            changed += 1;
+        });
+        const status_line = document.getElementById('sheetStatus');
+        if (status_line) status_line.textContent = changed + ' students set to ' + status + '.';
+    });
+});
+// The term switch submits as soon as a different term is picked. Without
+// JavaScript the noscript button does the same thing.
+document.querySelectorAll('select[data-auto-submit]').forEach(select => {
+    select.addEventListener('change', () => select.form?.requestSubmit?.() ?? select.form?.submit());
+});
+// Codes that are shown once: one click puts the value on the clipboard.
+document.querySelectorAll('[data-copy-text]').forEach(node => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn ghost copy-btn';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(node.textContent.trim());
+            button.textContent = 'Copied';
+        } catch { button.textContent = 'Select it manually'; }
+        setTimeout(() => { button.textContent = 'Copy'; }, 2500);
+    });
+    node.insertAdjacentElement('afterend', button);
+});
